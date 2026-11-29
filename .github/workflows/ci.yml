@@ -1,0 +1,30 @@
+name: Algorithm
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy-prod:
+    runs-on:
+      - self-hosted
+      - Linux
+      - X64
+      - prod
+    steps:
+      - users: actions/checkout@v4
+
+      - name: Install
+        run: yarn install --frozen-lockfile
+
+      - name: Test
+        run: yarn test
+
+      - name: Build
+        run: yarn build
+
+      - name: Restart app
+        run: pm2 restart algorithm || pm2 start "yarn start" --name algorithm
